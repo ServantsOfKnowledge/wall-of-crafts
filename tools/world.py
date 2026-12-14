@@ -12,8 +12,8 @@ from datetime import date
 
 WALLS = {
     'bookshops': {
-        'roots': ['bookstore', 'bookshop', 'independent bookstore', 'antiquarian bookshop', 'second-hand bookshop'],
-        'min': 1000,
+        'roots': ['bookstore', 'bookshop', 'book shop', 'book store', 'bookseller', 'independent bookstore', 'antiquarian bookshop', 'second-hand bookshop', 'used bookstore'],
+        'min': 100,  # Wikidata knows few bookshops; OpenStreetMap is the main layer
         'kinds': [('secondhand', r'second|used|antiquar|antikvar|bouquin|libreria antiquaria|old book|rare'), ('comics', r'comic|manga|bande'),
                   ('children', r'child|kinder|enfant|infantil|ragazzi'), ('cafe', r'caf[eé]|coffee|tea'), ('street', r'market|bazaar|stall|bouquiniste'),
                   ('specialist', r'poetry|travel|map|art|music|feminist|radical|religious|christian|islamic|catholic|university|academic|law|medical'),
@@ -24,7 +24,7 @@ WALLS = {
     },
     'radio': {
         'roots': ['community radio', 'community radio station', 'campus radio', 'college radio', 'student radio', 'free radio'],
-        'min': 300,
+        'min': 50,
         'kinds': [('campus', r'campus|college|student|universit'), ('indigenous', r'indigenous|aboriginal|first nations|native|tribal'),
                   ('rural', r'rural|farm|village'), ('listener', r'free radio|listener|freies'), ('community', r'community')],
         'drop': r'^$',
@@ -60,7 +60,7 @@ WALLS = {
     },
     'makerspaces': {  # few are on Wikidata; tools/directories.py (hackerspaces.org, fablabs.io) and tools/osm.py add the rest
         'roots': ['hackerspace', 'makerspace', 'fab lab', 'Fab Lab', 'fablab', 'hacklab', 'community workshop', 'community laboratory', 'biohacker space', 'tinkering lab'],
-        'min': 30,
+        'min': 10,
         'kinds': [('fablab', r'fab ?lab|fablab|fabrication lab'), ('bio', r'\bbio|biohack|diybio|genspace|community laboratory'),
                   ('school', r'school|library|bibliot|universit|college|campus|tinker|student'), ('hackerspace', r'hack|chaos|\bccc\b|c-base')],
         'drop': r'^$',
@@ -105,7 +105,7 @@ def kind_of(text, kinds, other):
 
 def rows_for(c, borrowed, via='wdt:P276|wdt:P159|wdt:P131'):
     """Instances of class c: with their own point, or (borrowed) the point of where they are located or headquartered."""
-    where = '?a wdt:P625 ?coord .' if not borrowed else 'FILTER NOT EXISTS { ?a wdt:P625 [] } ?a {via} ?p . ?p wdt:P625 ?coord .'
+    where = '?a wdt:P625 ?coord .' if not borrowed else f'FILTER NOT EXISTS {{ ?a wdt:P625 [] }} ?a {via} ?p . ?p wdt:P625 ?coord .'  # f-string: {via} must be filled in
     return sparql(f'''SELECT ?a ?aLabel ?coord ?countryLabel (COUNT(?parent) AS ?parents) WHERE {{ ?a wdt:P31 wd:{c} . {where}
       FILTER NOT EXISTS {{ ?a wdt:P576|wdt:P3999 [] }} OPTIONAL {{ ?a wdt:P17 ?country }} OPTIONAL {{ ?a wdt:P749|wdt:P127 ?parent }}
       SERVICE wikibase:label {{ bd:serviceParam wikibase:language "{LANGS}". }} }} GROUP BY ?a ?aLabel ?coord ?countryLabel LIMIT 40000''', tries=3 if borrowed else 6)
@@ -115,7 +115,7 @@ def inside(labels):
     """Libraries (Q7075 and subclasses) that are part of, located in, or run by an instance of one of these classes, at their own point or the parent's."""
     vals = ' '.join(f'"{l}"@en' for l in labels)
     rows = []
-    for b in sparql(f'SELECT DISTINCT ?r WHERE {{ VALUES ?l {{ {vals} }} ?r rdfs:label ?l ; wdt:P279 [] . }}'):
+    for b in sparql(f'SELECT DISTINCT ?r WHERE {{ VALUES ?l {{ {vals} }} ?r rdfs:label ?l . FILTER EXISTS {{ ?x wdt:P31 ?r }} }}'):
         try:  # one root at a time, so one timeout loses only that root
             rows += sparql(f'''SELECT ?a ?aLabel ?coord ?countryLabel ?pLabel WHERE {{ ?p wdt:P31/wdt:P279* wd:{qid(b['r']['value'])} .
               ?a wdt:P361|wdt:P276|wdt:P137|wdt:P127|wdt:P749 ?p . ?a wdt:P31/wdt:P279* wd:Q7075 .
