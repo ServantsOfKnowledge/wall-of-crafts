@@ -58,6 +58,14 @@ WALLS = {
         # also: any library that is part of, located in, or run by a place of worship, monastery or religious body
         'inside': ['place of worship', 'monastery', 'religious building', 'religious order', 'religious organization', 'religious institute', 'seminary', 'madrasa', 'matha'],
     },
+    'makerspaces': {  # few are on Wikidata; tools/directories.py (hackerspaces.org, fablabs.io) and tools/osm.py add the rest
+        'roots': ['hackerspace', 'makerspace', 'fab lab', 'Fab Lab', 'fablab', 'hacklab', 'community workshop', 'community laboratory', 'biohacker space', 'tinkering lab'],
+        'min': 30,
+        'kinds': [('fablab', r'fab ?lab|fablab|fabrication lab'), ('bio', r'\bbio|biohack|diybio|genspace|community laboratory'),
+                  ('school', r'school|library|bibliot|universit|college|campus|tinker|student'), ('hackerspace', r'hack|chaos|\bccc\b|c-base')],
+        'drop': r'^$',
+        'chain': False, 'other': 'makerspace',
+    },
     'crafts': {  # craft villages and towns; India's Geographical Indications registry is added by tools/gi.py
         'roots': ['craft village', 'handicraft village', 'artisan village', 'pottery village', 'weaving village', 'traditional craft village', 'craft town', 'craft centre'],
         'min': 20,
@@ -170,6 +178,7 @@ if __name__ == '__main__':
         s = WALLS['sacred']
         assert [kind_of(n, s['kinds'], 'sacred') for n in ('Stiftsbibliothek Melk', 'Sikh Reference Library', 'Al-Azhar Library Al-Azhar Mosque', 'Ets Haim', 'Siddhanta Basadi Jain Math', 'Hereford Cathedral Library', 'Marsh')] == ['monastery', 'gurdwara', 'mosque', 'sacred', 'temple', 'church', 'sacred']
         assert kind_of('Bat Trang pottery village', WALLS['crafts']['kinds'], 'craft') == 'pottery'
+        assert [kind_of(n, WALLS['makerspaces']['kinds'], 'makerspace') for n in ('Fab Lab Barcelona hackerspace', 'Chaos Computer Club', 'Genspace', 'Workbench')] == ['fablab', 'hackerspace', 'bio', 'makerspace']
         print('ok')
     else:
         main(sys.argv[1], sys.argv[2] if len(sys.argv) > 2 else f'data/world-{sys.argv[1]}.json')

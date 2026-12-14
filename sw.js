@@ -1,5 +1,5 @@
 // Offline: keep a copy of every file after the first visit; data refreshes from the network when it can.
-const CACHE = 'woc-v7';
+const CACHE = 'woc-v8';
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'style.css', 'app.js', 'geo.js', 'data/crafts.json', 'data/world-crafts.json', 'data/gi-crafts.json', 'data/logos.json', 'data/photos.json', 'data/osm-crafts.json', 'assets/logo.svg', 'fonts/fonts.css']))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))));
 self.addEventListener('fetch', e => {
