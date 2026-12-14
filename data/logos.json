@@ -1,1 +1,14 @@
-{}
+{
+"arita": {
+"from": "https://www.arita-touki.com/wp-content/themes/arita-touki/apple-touch-icon.png",
+"src": "assets/logos/arita.png"
+},
+"herend": {
+"from": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Herend_logo_1.png/330px-Herend_logo_1.png?utm_source=commons.wikimedia.org&utm_campaign=index&utm_content=thumbnail",
+"src": "assets/logos/herend.png"
+},
+"murano": {
+"from": "https://museovetro.visitmuve.it/wp-content/uploads/sites/11/2026/09/cropped-Statevetro-180x180.png",
+"src": "assets/logos/murano.png"
+}
+}
