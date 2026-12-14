@@ -67,8 +67,9 @@ WALLS = {
         'chain': False, 'other': 'makerspace',
     },
     'crafts': {  # craft villages and towns; India's Geographical Indications registry is added by tools/gi.py
-        'roots': ['craft village', 'handicraft village', 'artisan village', 'pottery village', 'weaving village', 'traditional craft village', 'craft town', 'craft centre'],
-        'min': 20,
+        'roots': ['craft village', 'craft villages', 'handicraft village', 'artisan village', 'artisans village', 'pottery village', 'weaving village', 'traditional craft village',
+                  'traditional handicraft village', 'craft town', 'craft centre', 'handicraft centre', 'pottery centre', 'craft cluster', 'Vietnamese craft village'],
+        'min': 5, 'loose': True,
         'kinds': [('weaving', r'weav|silk|loom|textile|carpet|rug|shawl|sari|saree'), ('embroidery', r'embroider|batik|block print|dye|indigo|appliqu|quilt'),
                   ('pottery', r'potter|ceramic|porcelain|terracotta|clay|glass'), ('metal', r'metal|brass|bronze|silver|gold|copper|smith|blade|filigree'),
                   ('wood', r'wood|toy|lacquer|carv|bamboo|mask'), ('painting', r'paint|pattachitra'), ('instrument', r'violin|guitar|instrument|drum')],
@@ -134,7 +135,8 @@ def keep(name, parents, cfg):
 def main(wall, out):
     cfg = WALLS[wall]
     labels = ' '.join(f'"{l}"@en' for l in cfg['roots'])
-    roots = {qid(b['r']['value']) for b in sparql(f'SELECT DISTINCT ?r WHERE {{ VALUES ?l {{ {labels} }} ?r rdfs:label ?l ; wdt:P279 [] . }}')}
+    is_class = '{ ?r wdt:P279 [] } UNION { [] wdt:P31 ?r }' if cfg.get('loose') else '?r wdt:P279 [] .'  # loose: a label with instances counts even if it has no superclass
+    roots = {qid(b['r']['value']) for b in sparql(f'SELECT DISTINCT ?r WHERE {{ VALUES ?l {{ {labels} }} ?r rdfs:label ?l . {is_class} }}')}
     assert roots, 'no root class found by label'
     values = ' '.join('wd:' + r for r in roots)
     classes = {qid(b['c']['value']): b.get('cLabel', {}).get('value', '') for b in sparql(
